@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `kubectl up` applies the build's own Namespace for the applyset first when that namespace does not exist yet, so an app whose manifests make its namespace, like an operator's, deploys on the first try. A build that does not declare it fails as before.
+- `kubectl up` stops when the build fails, instead of applying what the build printed.
+- `kubectl down` reads the namespace from `metadata.namespace` when `namespace` is unset, as `up` and `plan` do.
+
 ## [0.0.26] - 2026-11-24
 
 ## [0.0.25] - 2026-10-09

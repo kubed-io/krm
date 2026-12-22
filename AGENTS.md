@@ -21,7 +21,7 @@ annotations from an app's `kustomization.yaml`:
 | Command | Does |
 |---------|------|
 | `kubectl build <dir>` | `kustomize build` with alpha plugins + helm + exec + network |
-| `kubectl up <dir>` | build → `kubectl apply` (applyset + prune, server-side per annotation) |
+| `kubectl up <dir>` | build → `kubectl apply` (applyset + prune, server-side per annotation); when the applyset's namespace is missing, applies the build's Namespace of that name first |
 | `kubectl down <dir>` | build → `kubectl delete` |
 | `kubectl plan <dir>` | build → `kubectl diff` (create/update) + `up`'s apply as a server dry-run for the applyset prune — read-only |
 

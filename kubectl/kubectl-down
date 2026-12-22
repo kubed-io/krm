@@ -23,7 +23,7 @@ done
 if [ -f "${APP_DIR}/kustomization.yaml" ]; then
   APP_KUSTOMIZE=true
   APP_INFILE="-"
-  readarray -t app_vals < <(yq -r '.metadata.name, .namespace' "${APP_DIR}/kustomization.yaml")
+  readarray -t app_vals < <(yq -r '.metadata.name, .namespace // .metadata.namespace' "${APP_DIR}/kustomization.yaml")
   APP_NAME=${APP_NAME:-"${app_vals[0]}"}
   APP_NAMESPACE=${APP_NAMESPACE:-"${app_vals[1]}"}
 fi

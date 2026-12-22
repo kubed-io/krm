@@ -47,7 +47,20 @@ fi
 
 # app kpt is true and kustomize is true then:
 if [ "${APP_KUSTOMIZE}" = true ]; then
-  kubectl build "${APP_DIR}" | ${APPLY_CMD[@]}
+  # render once, so the namespace step and the apply read the same objects
+  BUILT="$(kubectl build "${APP_DIR}")"
+  # The applyset's parent Secret lives in APP_NAMESPACE and kubectl writes it before any
+  # object. When that namespace is missing and the build declares it, apply that Namespace
+  # first, as written; the apply below then takes it into the applyset.
+  if [ "${USE_APPLYSET}" = "true" ] && ! kubectl get namespace "${APP_NAMESPACE}" >/dev/null 2>&1; then
+    NS_DOC="$(printf '%s\n' "${BUILT}" | NS="${APP_NAMESPACE}" yq 'select(.kind == "Namespace" and .metadata.name == strenv(NS))')"
+    if [ -n "${NS_DOC}" ]; then
+      NS_ARGS=()
+      [ "${SERVER_SIDE}" = "true" ] && NS_ARGS+=(--server-side)
+      printf '%s\n' "${NS_DOC}" | kubectl apply -f - "${NS_ARGS[@]}"
+    fi
+  fi
+  printf '%s\n' "${BUILT}" | ${APPLY_CMD[@]}
 else
   ${APPLY_CMD[@]}
 fi
