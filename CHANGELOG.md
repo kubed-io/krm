@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.0.27] - 2026-12-22
+
 ### Fixed
 
 - `kubectl up` applies the build's own Namespace for the applyset first when that namespace does not exist yet, so an app whose manifests make its namespace, like an operator's, deploys on the first try. A build that does not declare it fails as before.
